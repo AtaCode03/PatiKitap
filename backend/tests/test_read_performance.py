@@ -24,7 +24,7 @@ def test_readiness_checks_schema_in_one_query(client):
 
 def test_readiness_rejects_missing_table(client):
     with main.engine.begin() as connection:
-        connection.execute(text('DROP TABLE audit_logs'))
+        connection.execute(text("DROP TABLE IF EXISTS audit_logs"))
     assert client.get('/api/ready').status_code == 503
 
 
