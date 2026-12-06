@@ -1,4 +1,5 @@
-from sqlalchemy import event, text
+from sqlalchemy import event
+from sqlalchemy.schema import DropTable
 import main
 from test_api import client, book
 
@@ -24,7 +25,7 @@ def test_readiness_checks_schema_in_one_query(client):
 
 def test_readiness_rejects_missing_table(client):
     with main.engine.begin() as connection:
-        connection.execute(text("DROP TABLE IF EXISTS audit_logs"))
+        connection.execute(DropTable(main.AuditLog.__table__))
     assert client.get('/api/ready').status_code == 503
 
 
