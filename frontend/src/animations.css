@@ -56,98 +56,10 @@
       animation-timeline: scroll(root);
     }
 
-    /* Hero: kaydırdıkça dağılır */
-    @keyframes cover-drift {
-      to { translate: 30px -60px; rotate: 8deg; scale: .92; }
-    }
-    @keyframes stack-drift { to { translate: -30px 40px; rotate: -3deg; } }
-    @keyframes copy-away   { to { opacity: .2; translate: -40px -20px; } }
-    @keyframes art-away    { to { translate: 0 -60px; scale: .92; } }
+    /* UX v6: Kaydırınca solan/dağılan hero animasyonları kaldırıldı. */
 
-    .hero-cover {
-      animation: pop-in 1s .5s cubic-bezier(.2,.9,.3,1.2) both, cover-drift linear both;
-      animation-timeline: auto, scroll(root);
-      animation-range: normal, 0 650px;
-    }
-    .book-stack {
-      animation: up-in 1s .6s ease both, stack-drift linear both;
-      animation-timeline: auto, scroll(root);
-      animation-range: normal, 0 650px;
-    }
-    .hero-copy {
-      animation: copy-away linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 550px;
-    }
-    .hero-art {
-      animation: pop-in 1s .3s cubic-bezier(.2,.9,.3,1.2) both, art-away linear both;
-      animation-timeline: auto, scroll(root);
-      animation-range: normal, 0 650px;
-    }
-
-    /* Bölüm başlıkları: soldan kayarak açılır */
-    @keyframes reveal-left {
-      from { opacity: 0; translate: -120px 0; clip-path: inset(0 100% 0 0); }
-      to   { opacity: 1; translate: 0 0;      clip-path: inset(0 0 0 0); }
-    }
-    .section-heading, .how h2, .how > .eyebrow {
-      animation: reveal-left linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-
-    /* Arama alanı ve sekmeler: yukarıdan gelir */
-    @keyframes drop-in {
-      from { opacity: 0; translate: 0 -40px; }
-      to   { opacity: 1; translate: 0 0; }
-    }
-    .catalog .toolbar, .catalog .tabs {
-      animation: drop-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-
-    /* Kitap kartları: dönerek ve netleşerek gelir */
-    @keyframes card-in {
-      from { opacity: 0; translate: 0 50px; rotate: 4deg; scale: .95; filter: blur(8px); }
-      to   { opacity: 1; translate: 0 0;    rotate: 0deg; scale: 1;   filter: blur(0); }
-    }
-    .book-card {
-      animation: card-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
-    .book-card:nth-child(3n+1) { rotate: -0deg; }
-    .book-card:nth-child(3n+2) { animation-range: entry 10% entry 95%; }
-    .book-card:nth-child(3n)   { animation-range: entry 20% entry 100%; }
-
-    /* "Üç adım" bölümü: büyüyerek açılır, adımlar farklı yönlerden gelir */
-    @keyframes zoom-in {
-      from { opacity: 0; scale: .85; }
-      to   { opacity: 1; scale: 1; }
-    }
-    @keyframes from-left  { from { opacity: 0; translate: -100px 0; } to { opacity: 1; translate: 0 0; } }
-    @keyframes from-below { from { opacity: 0; translate: 0 100px; }  to { opacity: 1; translate: 0 0; } }
-    @keyframes from-right { from { opacity: 0; translate: 100px 0; }  to { opacity: 1; translate: 0 0; } }
-    @keyframes num-pulse  { from { scale: .3; opacity: 0; } to { scale: 1; opacity: 1; } }
-
-    .how { animation: zoom-in linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
-    .steps > div { animation-timeline: view(); animation-range: entry 10% entry 90%; animation-fill-mode: both; animation-timing-function: linear; }
-    .steps > div:nth-child(1) { animation-name: from-left; }
-    .steps > div:nth-child(2) { animation-name: from-below; }
-    .steps > div:nth-child(3) { animation-name: from-right; }
-    .steps > div > span {
-      display: inline-block;
-      animation: num-pulse linear both;
-      animation-timeline: view();
-      animation-range: entry 20% entry 100%;
-    }
-
-    /* Footer: aşağıdan belirir */
-    footer {
-      animation: up-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
   }
 }
+
+/* UX v6: Kaydırma sırasında metin ve kitap kartları her zaman okunur. */
+.hero-copy,.hero-art,.hero-cover,.book-stack,.book-card,.section-heading,.how,.how h2,.how>.eyebrow,.catalog .toolbar,.catalog .tabs,footer{opacity:1}

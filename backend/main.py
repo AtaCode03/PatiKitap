@@ -710,6 +710,9 @@ def readiness(session:DB):
         session.execute(select(table).limit(0))
     return {'status':'ready'}
 
+from feedback_feature import register_feedback_routes
+register_feedback_routes(app, DB, USER, ADMIN)
+
 # A built React application can be served from the same origin in production.
 DIST=Path(__file__).resolve().parent.parent/'frontend'/'dist'
 if DIST.is_dir():
