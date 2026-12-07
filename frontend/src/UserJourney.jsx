@@ -1,6 +1,5 @@
 import React from 'react';
 import { BookOpen, Gift, ArrowLeftRight, ShoppingBag, CheckCircle2, HelpCircle, ArrowRight, HeartHandshake } from 'lucide-react';
-import SurveyCTA from './SurveyCTA.jsx';
 
 const paths = [
   { kind:'Bağış', label:'Bağış yap', icon:Gift, detail:'Kullanmadığın kitabı ücretsiz paylaş.', stages:['İlanı bul','Talep gönder','Sahibi kabul etsin','Teslimatı ayarlayın','İki taraf onaylasın'], note:'Ödeme yapılmaz.' },
@@ -12,7 +11,6 @@ export function JourneyOverview({compact=false, onExplore, onAddBook}) {
   return <section className={`pk-journey-overview ${compact?'pk-journey-compact':''}`} aria-labelledby="pk-journey-title">
     <div className="pk-journey-heading"><div><span className="pk-journey-kicker">NASIL ÇALIŞIR?</span><h2 id="pk-journey-title">Kitabın için üç farklı yol var.</h2><p>Bir ilanı incele, sana uygun paylaşım türünü seç. Sonraki adımları PatiKitap hesabından takip edebilirsin.</p></div></div>
     <div className="pk-journey-grid">{paths.map(p=>{const Icon=p.icon;return <article className={`pk-journey-card pk-journey-${p.kind==='Bağış'?'donation':p.kind==='Takas'?'swap':'sale'}`} key={p.kind}><div className="pk-journey-icon"><Icon size={23}/></div><h3>{p.label}</h3><p>{p.detail}</p><ol>{p.stages.map((s,i)=><li key={s}><b>{i+1}</b><span>{s}</span></li>)}</ol><small>{p.note}</small></article>})}</div>
-    {!compact&&<SurveyCTA/>}
   </section>;
 }
 
