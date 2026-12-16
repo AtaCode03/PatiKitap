@@ -1,147 +1,320 @@
-# PatiKitap
+<p align="center">
+  <a href="https://patikitap-qcnx.onrender.com/"><img src="docs/readme/patikitap.png" width="305" alt="PatiKitap"></a>
+</p>
 
-React + FastAPI + Supabase tabanlı kitap paylaşımı ve örnek mama desteği uygulaması.
+<h1 align="center">PatiKitap · Oku, paylaş, destek ol.</h1>
 
-## 25 Ekim 2026 dal birleştirmesi
+<p align="center">
+  Selçuk Üniversitesi · Teknoloji Fakültesi · Bilgisayar Mühendisliği<br>
+  <strong>Topluma Hizmet Uygulamaları</strong>
+</p>
 
-- `serife`: ISBN'den Open Library/Google Books üzerinden başlık, yazar, kategori ve yayınevi doldurma; elle düzenleme korunur. Eşleşmeyen Google Books sonucu otomatik kullanılmaz.
-- İlan sahibine kalıcı silme eklendi. Yalnızca aktif/arşivlenmiş, talep/işlem/şikâyet geçmişi olmayan ilanlar silinir; diğerleri arşivlenebilir. Silinen ilanın favori özeti ve denetim kaydı korunur.
-- Favorilerde güncel durum, kaldırılmış ilan ve favoriye alındıktan sonraki fiyat düşüşü takibi eklendi.
-- `sila-animasyon`: kaydırma ilerleme çubuğu, hero ve katalog animasyonları eklendi. Reduced-motion tercihi korunur; desteklemeyen tarayıcıda içerik normal görünür. Katalog sekmesi animasyonu Auth sekmelerine uygulanmaz.
-- Önceden yerelde bekleyen BrowserRouter/temiz URL ve korumalı sayfa değişiklikleri korundu. Yönlendirme için [rehber](docs/routing-auth.md); manuel kabul için [test case uyarıları](docs/testcase-uyarilari.md).
-- Canlı Supabase'de publisher ve favorite snapshot alanları, gerekli runtime izinleri ve RLS politikaları mevcut olduğu kontrol edildi. `docs/add-book-publisher.sql`, `docs/favorite-tracking.sql` ve `docs/runtime-role.sql` mevcut projede tekrar çalıştırılmaz; kurulum referanslarıdır.
-- Güncelleme sonrası frontend içinde `npm ci` çalıştırın; frontend ve backend süreçlerini yeniden başlatın. Veritabanı Supabase olarak kalır.
+<p align="center">
+  <a href="https://patikitap-qcnx.onrender.com/"><strong>Uygulamayı aç</strong></a> ·
+  <a href="https://patikitap-qcnx.onrender.com/books">Kitaplara göz at</a> ·
+  <a href="https://patikitap-qcnx.onrender.com/impact">Etkiyi incele</a> ·
+  <a href="#kurulum">Yerel kurulum</a> ·
+  <a href="#testler">Testler</a>
+</p>
 
-## Şimdiki durum
+Dönem sonunda rafta kalan bir kitap, başka bir öğrencinin aradığı kaynak olabilir. **PatiKitap**, üniversite öğrencilerinin bu kitapları ücretsiz paylaşabildiği, takas edebildiği ve örnek bir satış sürecini deneyebildiği bir web uygulamasıdır. İlan sahibinden kitabı teslim alan kişiye kadar herkes kendi adımını **Hesabım** ekranından takip eder.
 
-- İlk Supabase kurulumu: `patikitap.books` ve 6 örnek kitap mevcut.
-- Genişletilmiş iş akışı şeması kullanıcı onayıyla Supabase’e uygulandı: `complete_business_workflows`. Yeni API ve yerel arayüz başlatıldı.
-- Revize paket: toplam 10 uygulama tablosu (9 yeni tablo + mevcut kitap tablosuna alanlar), RLS, yabancı anahtarlar, durum ve tutar kısıtları, indeksler, özel fotoğraf bucket'ı ve üye erişim politikaları. Mevcut kayıtlar silinmez. Var olan sahipsiz örnek ilanlar `is_demo=true` olarak işaretlenir.
+[![PatiKitap ana sayfası. Kitabın yeni bir yuva bulsun. Bir pati umut bulsun.](docs/readme/ana-sayfa.jpg)](https://patikitap-qcnx.onrender.com/)
 
-## Özellikler
+> **Kitap bağışı ve mama desteği nasıl ayrılıyor?** İki öğrenci ücretsiz kitap paylaşımını kampüste tamamlayabilir. Satış ekranındaki ödeme ve %20 mama desteği ise simülasyondur. PatiKitap para tahsil etmez, kurumlara para veya mama aktarmaz.
 
-- Supabase Auth: e-posta/parola kaydı, doğrulama, giriş, çıkış, parola yenileme.
-- Profil, ilan sahipliği, ilan ekleme/düzenleme/arşivleme, ISBN, kategori, arama ve sıralama.
-- Kalıcı favoriler, uygulama içi bildirimler ve okundu işareti.
-- Bağış, takas ve simülasyon satış talepleri; kabul, ret ve geri çekme.
-- Kabulde kitap rezervasyonu; takasta iki kitap için tutarlı rezervasyon ve iki teslimat.
-- Elden, kampüs veya kargo teslimatı; takip bilgileri, kargo bedeli ve ödeyen taraf.
-- İki taraflı teslim onayı; tamamlanınca tek bir simülasyon destek kaydı.
-- Şikâyet/ihtilaf açma, süreç durdurma, yönetici kararı ve iptal.
-- Yönetim: ilan moderasyonu, hesap erişimini kapatma/açma, destek belgesi bağlantıları, denetim kaydı, CSV etki raporu.
-- Fotoğraflar boyut ve biçim kontrolünden geçip JPEG'e dönüştürülür, EXIF bilgisi kaldırılır. Özel Supabase Storage alanında tutulur; giriş yapan üyelere kısa süreli imzalı bağlantıyla gösterilir.
+## Neden PatiKitap?
 
-## Başlatma
+Bir öğrenci için kitabı yeniden satın almak masraflı olabilir. Aynı kampüste bir başkası o kitabı kime ulaştıracağını bilemeyebilir. PatiKitap bu iki kişiyi bir ilan üzerinden buluşturur. Kitabı yeniden kullanmak, öğrencilerin kaynaklara erişimini kolaylaştırır ve paylaşım kültürünü güçlendirir.
 
-Backend klasöründe:
+Proje, sahipsiz hayvanların ihtiyaçlarına da dikkat çeker. [Etki sayfası](https://patikitap-qcnx.onrender.com/impact), ilgilenenleri gönüllülük ve destek seçenekleri için ilgili kuruluşların kendi sayfalarına yönlendirir.
 
-```powershell
-./start.ps1
+## Kitap arıyorum
+
+[Kitaplar](https://patikitap-qcnx.onrender.com/books) sayfasını giriş yapmadan inceleyebilirsin. Kitap adı, yazar veya ISBN ile ara. Kategori ve paylaşım türünü seç, ardından karttaki **İncele** düğmesine bas.
+
+![Kitaplar sayfasında arama alanı, kategori ve sıralama seçenekleri, paylaşım filtreleri ve kitap kartları](docs/readme/katalog.jpg)
+
+- **Bir kitabı daha sonra bulmak için** kalp simgesine dokun. Hesabım → Favoriler bölümünde fiyat düşüşlerini ve kaldırılan ilanları görebilirsin.
+- **Beklediğin kitap görünmüyorsa** Favoriler filtresini kapat, aramayı temizle ve Tümü seçeneğine dön.
+- **Talep göndermek için** giriş yap ve başka bir üyeye ait aktif ilanı seç. Kendi ilanında düzenleme seçeneği görünür. Örnek ilanları inceleyebilirsin ancak onlara talep gönderemezsin.
+
+## Kitabımı paylaşmak istiyorum
+
+1. E-posta adresini doğrula, giriş yap ve [Kitap Ekle](https://patikitap-qcnx.onrender.com/books/new) sayfasını aç.
+2. Kitabın ISBN numarasını girerek bilgileri getir. Sonuçları düzenleyebilir veya eşleşme bulunmazsa bilgileri elle doldurabilirsin.
+3. Kitabın durumunu, paylaşım türünü ve teslim bölgesini belirt. İstersen en fazla 5 MB büyüklüğünde JPEG, PNG veya WebP fotoğraf ekle.
+4. Bilgileri kontrol et, **Kitabı paylaş** düğmesine bas ve paylaşımı onayla. Kaydettiğin ilana **Hesabım → İlanlarım** üzerinden ulaşabilirsin.
+
+| Paylaşım türü | Talep eden ne yapar? | Kabulden sonra ne olur? |
+| --- | --- | --- |
+| **Bağış** | Teslim şeklini seçer ve ücretsiz talep gönderir. | Kitap ayrılır. İlan sahibi teslimatı hazırlar. |
+| **Takas** | Kendi aktif takas ilanlarından birini teklif eder. | İki kitap da ayrılır. Her taraf göndereceği kitap için ayrı teslimat hazırlar. Ödeme gerekmez. |
+| **Örnek satış** | Fiyatı inceleyip satış talebi gönderir. | Alıcı demo ödemeyi tamamlar. Başarılı sonuçtan sonra satıcı teslimatı hazırlayabilir. |
+
+<details>
+<summary><strong>İlan formunu görüntüle · Taslak, fiyat düzenleme ve silme</strong></summary>
+
+<p align="center"><img src="docs/readme/ilan-formu.jpg" width="525" alt="Örnek ilan formunda kitap bilgileri, paylaşım türü, teslim bölgesi ve fotoğraf alanı"></p>
+
+Yeni ilan taslağı aynı sekmede saklanır. Formu temizleyebilir veya kaldığın yerden devam edebilirsin. Kendi aktif ilanında **İlanı düzenle** ile aynı formu açıp fiyatı ve kitap bilgilerini değiştirebilirsin.
+
+Kalıcı silme için ilan aktif veya arşivlenmiş olmalı ve talep, işlem ya da şikâyet geçmişi bulunmamalıdır. Geçmişi olan ilanlarda kayıtları korumak için uygun durumlarda arşivleme kullanılır.
+
+</details>
+
+## Bir kitabın yolculuğu
+
+Teslimat için kampüs, elden teslim veya kargo seçilebilir. Kargo seçildiğinde gönderici, kargo firmasını ve takip numarasını girer. Kampüs ve elden teslimde buluşma noktası belirtilir.
+
+Örneğin bir öğrenci *Kuyucaklı Yusuf* kitabını bağışlamak, bir diğeri de kampüste teslim almak istiyor. İki öğrenci şu adımları izler.
+
+| Kitabı inceleme | Bağış talebi |
+| :---: | :---: |
+| ![Kitap detayında kitabın durumu, teslim yeri ve bağış adımları](docs/readme/kitap-detayi.jpg) | ![Bağış talebinde kampüs teslimi seçimi ve ilan sahibine not alanı](docs/readme/bagis-talebi.jpg) |
+
+1. **Okur** kitap detayında **Bu kitabı talep et** düğmesine basar. **Kampüs teslimi** seçeneğini işaretler, isterse not ekler ve **Bağış talebi gönder** ile ilerler.
+2. **İlan sahibi** Hesabım → Talepler → Bana gelenler bölümünde **Kabul et** seçeneğini kullanır. Kitap bu aşamada okur için ayrılır.
+3. **İlan sahibi** Hesabım → İşlemler bölümünden ilgili kartı açar. **Teslimat bilgisi gir** ile örneğin “Kampüs kütüphanesi önü” bilgisini yazar ve teslimatı hazır olarak kaydeder.
+4. Kitap el değiştirdikten sonra **her iki taraf da** kendi hesabından **Teslimi onayla** düğmesine basar. İlk onaydan sonra işlem bekler. İkinci onayla tamamlanır.
+
+![Hesabım içinde açık işlem kartı, teslimat aşaması ve kitap sahibinden beklenen adım](docs/readme/islem-takibi.jpg)
+
+*İlan, talep, işlem ve ödeme ekranlarında örnek veriler kullanılmıştır. Gerçek üyelerin hesap bilgileri gösterilmez.*
+
+**Plan değişirse** okur kabulden önce talebi geri çekebilir, ilan sahibi de reddedebilir. Kabulden sonra teslimat hazırlanmadan işlem iptal edilirse kitap yeniden paylaşılabilir. Bir anlaşmazlık varsa **Sorun bildir** ile yönetici incelemesi istenebilir.
+
+## Örnek satışta 100 TL nasıl hesaplanır?
+
+100 TL’lik kitapta örnek mama desteği **20 TL**, işlem gideri **0 TL** ve kalan tutar **80 TL** olur. Alıcının gördüğü toplam **100 TL** olarak kalır. Destek payı kitap bedeline dahildir.
+
+![Demo ödeme ekranında Simyacı için 100 TL toplam ve bu tutarın içindeki 20 TL mama desteği](docs/readme/demo-odeme.jpg)
+
+Demo ödemede yalnızca örnek bilgiler kullan. Başarısız bir deneme teslimatı açmaz. Ödeme ekranındaki **İptal et** yalnızca o denemeyi sonlandırır. İşlem kartındaki **İşlemi iptal et** ise kitap paylaşımını iptal eder.
+
+## Hesap, erişilebilirlik ve geri bildirim
+
+| Bölüm | Kullanıcı ne yapabilir? |
+| --- | --- |
+| **Genel Bakış** | Bekleyen talepleri, devam eden paylaşımları ve okunmamış bildirimleri kontrol eder. |
+| **Talepler ve İşlemler** | Gelen ve gönderilen talepleri ayırır. İşlem kartını açarak sıradaki adımı, teslimat bilgilerini ve karşı tarafın onay durumunu görür. |
+| **Bildirimler** | Yeni gelişmeleri takip eder, bildirimleri okundu olarak işaretler ve okunanları gizleyebilir. |
+| **Şikâyet ve Dilekler** | İlan veya işlemle ilgili şikâyetleri takip eder. Ayrı bir formdan öneri, dilek veya kullanım deneyimi gönderir. |
+| **Profil** | Görünen adını, şehrini ve profil bilgilerini düzenler. Parolasını değiştirebilir. |
+
+**Otomatik güncelleme.** Açık ve görünür sekmede uygulama talepleri, işlemleri ve bildirimleri yaklaşık 12 saniyede bir, kataloğu ise 15 saniyede bir kontrol eder. Böylece yeni talepler, bildirimler ve fiyat değişiklikleri için sürekli sayfa yenilemek gerekmez. Ağ koşullarına göre kısa gecikmeler olabilir.
+
+**Erişilebilirlik.** Sol alttaki simgeyle menüyü açarak yazıyı veya imleci büyütebilir, kontrastı artırabilir, hareketi azaltabilir ve tarayıcının desteklediği sesli okuma özelliğini kullanabilirsin. Sağ alttaki gizlilik simgesiyle tercihlerini yeniden düzenleyebilirsin.
+
+<details>
+<summary><strong>Erişilebilirlik menüsünü görüntüle</strong></summary>
+
+![Katalog üzerinde açılan erişilebilirlik menüsü ve okuma yardımcıları](docs/readme/erisilebilirlik.jpg)
+
+</details>
+
+## Toplumsal katkı ve saha çalışması
+
+Kampüs tanıtımında öğrenciler QR kod ile uygulamaya ulaşabilir, telefonda kitap aramayı ve talep oluşturmayı deneyebilir. Ana sayfadaki **Ankete Katıl** bağlantısı gönüllü geri bildirim toplamaya yardımcı olur.
+
+| Mobil kullanım | İlk anket sonuçları |
+| :---: | :---: |
+| ![Proje videosunda QR kodlu tanıtım ve telefonda kitap inceleme](docs/readme/mobil.png) | ![21 ve 22 Kasım 2026 anketinde 19 yanıtın 12 tanesi evet, 3 tanesi belki, 4 tanesi hayır](docs/readme/anket.png) |
+
+**21–22 Kasım 2026 tarihli kullanım niyeti anketinde** 19 kişiden 12’si (%63,2) uygulamayı kullanmayı düşündüğünü söyledi. 3 kişi “Belki”, 4 kişi “Hayır” yanıtını verdi. 16 kişi kitaplarını sakladığını belirtti. Güvenilirlik 7 yanıtla ilk sırada yer aldı.
+
+Bu küçük örneklem yalnızca ankete katılan 19 kişinin görüşlerini yansıtır. Kaç kitabın gerçekten el değiştirdiğini değerlendirmek için tamamlanan işlemlere ayrıca bakmak gerekir. Talebin kabulü, iki ayrı teslim onayı ve sorun bildirme adımları paylaşım sürecini her iki taraf için izlenebilir kılar.
+
+### Etki sayfasındaki sayılar ne anlama geliyor?
+
+- **Aktif kitaplar** paylaşımda olan üye ilanlarını gösterir. Örnek kitaplar ayrı sayılır.
+- **Tamamlanan işlemler** tamamlandı durumundaki paylaşımları sayar. İki kitap içeren bir takas tek işlemdir.
+- **Katılımcı sayısı** uygulamadaki profil sayısıdır. Saha anketine katılan kişi sayısı ayrı ölçülür.
+- **Örnek destek** simülasyon kayıtlarının toplamıdır. Gerçek destek ayrı gösterilir.
+
+![Etki sayfasındaki gönüllü destek ve bilgi bağlantıları](docs/readme/gonulluluk.jpg)
+
+Türkiye Hayvanları Koruma Derneği, HAYTAP, HAÇİKO ve Konya Büyükşehir Belediyesi Hayvan Bakımevi bağlantıları bilgi ve gönüllülük amacıyla paylaşılır. Kurumlar kendi destek süreçlerini yürütür. Bağlantılar resmî ortaklık anlamına gelmez.
+
+*Mobil kullanım ve anket görselleri PatiKitap proje videosundan alınmıştır.*
+
+---
+
+## Teknik mimari
+
+Kullanıcı bir talebi kabul ettiğinde React arayüzü FastAPI’ye bir istek gönderir. Sunucu önce kimliği ve ilan sahipliğini denetler. Talep ve kitap hâlâ uygunsa rezervasyonu ve teslimat kaydını aynı veritabanı işlemi içinde oluşturur. Diğer kullanıcı, güncel durumu kendi işlem kartında görür.
+
+| Katman | Teknoloji ve sorumluluk | Kod |
+| --- | --- | --- |
+| Arayüz | React 19, Vite ve React Router ile sayfalar, formlar, filtreler ve oturum takibi | [App.jsx](frontend/src/App.jsx) · [forms.jsx](frontend/src/forms.jsx) · [Workspace.jsx](frontend/src/Workspace.jsx) |
+| API | FastAPI ile ilan, talep, teslimat, demo ödeme, şikâyet ve raporlama kuralları | [main.py](backend/main.py) · [feedback_feature.py](backend/feedback_feature.py) |
+| Veritabanı | SQLAlchemy ve psycopg ile PostgreSQL üzerindeki `patikitap` şemasına erişim | [database.py](backend/database.py) · [models.py](backend/models.py) |
+| Kimlik ve fotoğraflar | Supabase Auth ile oturum, özel Storage alanında kitap görselleri | [auth.py](backend/auth.py) · [api.js](frontend/src/api.js) |
+| Kitap bilgileri | ISBN ile Open Library ve Google Books üzerinden başlık, yazar, kategori ve yayınevi arama | [Kitap formu](frontend/src/forms.jsx) |
+| Yayın | Docker, React uygulamasını derler. FastAPI hem statik dosyaları hem API’yi aynı adresten sunar. | [Dockerfile](Dockerfile) · [Render ayarları](render.yaml) |
+
+### Kimlik, yetkiler ve kişisel veriler
+
+- **Ziyaretçi** kataloğu ve etki sayfasını inceleyebilir. **Doğrulanmış üye** kendi ilanlarını ve tarafı olduğu işlemleri yönetebilir. Sunucu, özel isteklerde kimliği Supabase üzerinden doğrular ve erişim yetkisini kontrol eder.
+- **Yönetici** şikâyetleri sonuçlandırabilir, önerileri yanıtlayabilir, ilan ve hesapları inceleyebilir, denetim kayıtlarına ve CSV etki raporuna erişebilir. Yetki için sunucunun denetlediği `app_metadata.role=admin` kullanılır.
+- **Oturum** sekmeye özeldir. Sayfa yenilendiğinde korunur. Bağımsız bir sekme yeniden giriş isteyebilir. Parola yenilemede en son e-postadaki bağlantıyı isteği başlattığın tarayıcı profilinde aç. Yeni sekme desteklenir.
+- **Kitap fotoğrafları** biçim ve boyut kontrolünden geçer. Sunucu görseli EXIF bilgilerini taşımadan JPEG olarak yeniden kaydeder. Özel `book-media` alanındaki fotoğraflar, oturum açan üyelere kısa süreli imzalı bağlantılarla gösterilir.
+
+## Kurulum
+
+Yalnızca uygulamayı denemek istiyorsan [canlı siteyi aç](https://patikitap-qcnx.onrender.com/). Yerel geliştirme için Git, Python 3.12, Node.js 24 ve yapılandırılmış bir Supabase geliştirme projesi gerekir. Bu sürümler GitHub Actions iş akışıyla uyumludur.
+
+### 1. Kaynak kodu al
+
+```bash
+git clone https://github.com/AtaCode03/PatiKitap.git
+cd PatiKitap
 ```
 
-Frontend klasöründe:
+### 2. Veritabanı ve Supabase ayarlarını hazırla
+
+**Ön koşul** · Sunucu başlangıçta tablo oluşturmaz. Boş bir PostgreSQL veritabanı tek başına yeterli olmaz. Geliştirme ortamında uygulama şeması, Auth ve Storage izinleri önceden hazırlanmalıdır.
+
+- `patikitap` şemasını, temel `books` tablosunu, ilişkili tabloları ve uygulama rolünü doğrula. [İş akışı şeması](docs/business-schema.sql) mevcut kitap tablosunu genişletir. [Yayınevi](docs/add-book-publisher.sql), [favori takibi](docs/favorite-tracking.sql) ve [çalışma rolü](docs/runtime-role.sql) dosyaları kurulum referanslarıdır. Mevcut veritabanında SQL dosyalarını topluca yeniden çalıştırma.
+- Özel `book-media` depolama alanını ve erişim politikalarını kontrol et. Öneriler için [setup_feedback.py](backend/setup_feedback.py) ayrı bir `patikitap.feedback` tablosu tanımlar. Gerekiyorsa bu adımı yetkili kurulum hesabıyla uygula ve uygulama rolünün gerekli erişimlerini doğrula.
+- Supabase Authentication → URL Configuration bölümünde geliştirme için `http://127.0.0.1:5173`, `http://127.0.0.1:5173/` ve `http://127.0.0.1:5173/auth/reset-password` adreslerine izin ver. [Oturum ve yönlendirme rehberi](docs/routing-auth.md)
+
+[Ortam örneğini](backend/.env.example) temel alarak `backend/.env` dosyasını oluştur. Aşağıdaki yer tutucuları aynı geliştirme projesine ait değerlerle değiştir.
+
+```dotenv
+DATABASE_URL=postgresql://patikitap_runtime.PROJECT_REF:ENCODED_PASSWORD@POOLER_HOST:5432/postgres
+SUPABASE_URL=https://PROJECT_REF.supabase.co
+SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+```
+
+Supabase Session pooler bağlantısında parolanın özel karakterlerini URL biçiminde kodla. Veritabanı bağlantısını yalnızca sunucuda tut. `.env` dosyasını, yönetici bağlantısını, servis rolü anahtarını ve kullanıcı yedeklerini Git’e ekleme.
+
+### 3. API’yi başlat
+
+İlk terminalde proje kökünden çalıştır.
+
+```bash
+cd backend
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.lock
+.venv/bin/python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
+
+<details>
+<summary>Windows PowerShell komutları</summary>
 
 ```powershell
-npm install
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
+
+</details>
+
+### 4. Arayüzü başlat
+
+İkinci terminali proje kökünde aç.
+
+```bash
+cd frontend
+npm ci
 npm run dev
 ```
 
-Arayüz: http://127.0.0.1:5173 · API: http://127.0.0.1:8000/docs
+[Yerel arayüzü aç](http://127.0.0.1:5173). Vite, `/api` isteklerini `127.0.0.1:8000` adresindeki FastAPI sunucusuna yönlendirir.
 
-Bu bilgisayarda Python bağımlılıkları `backend/.packages` içindedir. Yeni bilgisayarda Python 3.11+ ile sanal ortam oluşturup `pip install -r requirements.txt` kullanın. Node 20.19+ veya 22.12+ önerilir. `start.ps1 -PythonExecutable <yol>` ile Python yolu seçilebilir.
+| Kontrol | Beklenen sonuç |
+| --- | --- |
+| [API durumu](http://127.0.0.1:8000/api/health) | Sunucu yanıt verir. |
+| [Veritabanı hazırlığı](http://127.0.0.1:8000/api/ready) | Eşlenen tablo ve sütunlara erişilebiliyorsa HTTP 200 ve `{"status":"ready"}` döner. Öneri formunu ayrıca kontrol et. |
+| [Kitaplar](http://127.0.0.1:5173/books) | Katalog açılır. Filtreler değiştirilebilir ve giriş yapmadan ilanlar incelenebilir. |
 
-## Yapılandırma
+## Testler
 
-`backend/.env` içindeki `DATABASE_URL` Supabase Session pooler URI'sidir. Veritabanı parolası frontend'e gönderilmez. İsteğe bağlı `SUPABASE_URL` ve `SUPABASE_PUBLISHABLE_KEY` sunucu değişkenleri mevcut projenin varsayılan değerlerini değiştirebilir. Servis rolü anahtarı gerekmez. Frontend sadece publishable anahtarı ve kullanıcının oturum token'ını kullanır.
+[GitHub Actions iş akışı](.github/workflows/verify.yml) her push ve pull request için API testlerini SQLite ve PostgreSQL üzerinde çalıştırır. Arayüz tarafında birim ve bileşen testleri, üretim derlemesi ve bağımlılık denetimi yapılır.
 
-Supabase Dashboard → Authentication → URL Configuration bölümünde Site URL ve izin verilen redirect adreslerinin yerel geliştirme için `http://127.0.0.1:5173` ile uyumlu olduğunu kontrol edin. Dağıtımda kendi HTTPS alan adınızı kullanın. Varsayılan Supabase e-posta gönderim kısıtları geçerlidir; e-posta/SMTP ayarları bu değişiklikte değiştirilmedi.
+**API testleri** · `backend` dizininde, izole bir geliştirme ortamı kullan.
 
-PostgreSQL'de şema başlangıçta otomatik değiştirilmez; migration uygulanmalıdır. Uygulama için PostgreSQL DATABASE_URL zorunludur; bağlantı yokken SQLite’a geçilmez. SQLite yalnızca izole otomatik testlerin bellek içi veritabanıdır. Gerçek Supabase verisine test verisi yazılmaz.
-
-## Yetkiler
-
-FastAPI her özel istekte token'ı Supabase `/auth/v1/user` üzerinden doğrular. E-posta doğrulaması gerekir. İlan sahipliği, işlem katılımcılığı, bildirim sahipliği ve yönetici rolü sunucuda denetlenir. `user_metadata` yetki kaynağı değildir; yalnızca Supabase `app_metadata.role=admin` yönetici yetkisi verir. Yeni üyeler yönetici olamaz.
-
-İlk yönetici otomatik atanmaz. Doğrulanmış hesap oluşturulduktan sonra, yalnızca açıkça seçtiğiniz kullanıcı için backend ortamında:
-
-```powershell
-python manage_admin.py KULLANICI_UUID --action grant
-# Yetkiyi geri almak için:
-python manage_admin.py KULLANICI_UUID --action revoke
+```bash
+.venv/bin/python -m pytest -q
 ```
 
-Bu komut ayrı bir yerel yönetim aracıdır; uygulama kullanıcılarına sunulmaz. Şu an kullanıcı tarafından sağlanan yetkili PostgreSQL bağlantısı kullanılmaktadır. İnternete dağıtmadan önce çalışma rolü ile migration rolünü ayırın; rate limiting ve işletimsel gözlem ekleyin.
+`TEST_DATABASE_URL` tanımlı olmadığında API testleri geçici SQLite kullanır. PostgreSQL senaryoları için bu değişkeni yalnızca ayrı bir test veritabanına yönlendir. Testler geçici şemalar oluşturup kaldırır. Canlı bağlantı bilgilerini test ortamına taşıma.
 
-## Test
+**Arayüz testleri** · `frontend` dizininde çalıştır.
 
-```powershell
-# Backend, kendi Python ortamında
-python -m pytest -q
-# Frontend
+```bash
+npm test
+npx vitest run --pool=threads --maxWorkers=1
 npm run build
+npm audit --omit=dev --audit-level=high
 ```
 
-Testler ayrı, geçici SQLite veritabanı ve taklit edilmiş Supabase kimlikleri kullanır. Gerçek e-posta göndermez, ödeme yapmaz, canlı kullanıcı oluşturmaz. Canlı PostgreSQL’de 10 tablonun ORM eşleşmesi, mevcut 6 kitabın korunması, özel fotoğraf bucket’ı ve yetkisiz API isteklerinin reddi doğrulandı. PostgreSQL eşzamanlı satır kilidi davranışı, Supabase Auth e-posta teslimi, üyeli fotoğraf yükleme ve tarayıcı uçtan uca akışı henüz canlı doğrulanmadı.
+### İki hesapla kabul testi
 
-## Sınırlar
+A ve B hesaplarını farklı tarayıcı profillerinde aç. Her senaryo için yeni bir test ilanı oluştur. İki hesapta da sayfayı yenileyerek son durumun korunduğunu kontrol et.
 
-Satış, işlem gideri ve mama desteği simülasyondur. Örnek destek oranı %20, gider 0; kabul anında kuruş cinsinden sabitlenir. Gerçek para tahsilatı, banka/ödeme altyapısı, mama satın alma ve gerçek kargo entegrasyonu yoktur. Destek belgesi bir HTTPS bağlantısı olarak yönetici tarafından kaydedilir ve kayıt simülasyon olarak kalır. Bildirimler uygulama içidir; e-posta/SMS gönderilmez.
+| Senaryo | Başarı ölçütü |
+| --- | --- |
+| Bağış | Teslimat hazırlanmadan onay verilemez. İlk onayda işlem açık kalır, ikinci onayda tamamlanır. |
+| Takas | İki kitap ayrılır. İki teslimat hazırlanmadan ve iki onay alınmadan işlem tamamlanmaz. |
+| Örnek satış | Başarısız demo ödeme teslimatı açmaz. Başarılı denemeden sonra satıcı teslimat bilgisini girebilir. |
+| Fiyat ve favoriler | B’nin favorilediği kitabın fiyatını A 100 TL’den 80 TL’ye indirir. B güncellemeyi görür. İlan silinirse favoride kaldırıldığı belirtilir. |
+| Yetki ve hata kontrolü | Üye kendi ilanına talep gönderemez, yönetim ekranına erişemez ve 5 MB üstü fotoğraf yükleyemez. |
 
-Liste uçları sınırlı sonuç döndürür (katalog/işlemler 200, bildirimler 100). Gerçek kullanım büyüdüğünde sayfalama arayüzü ve yaşam döngüsü/saklama planı geliştirilmelidir.
+Tüm adımlar için [site içi test akışına](docs/site-ici-test-akisi.md) ve [test uyarılarına](docs/testcase-uyarilari.md) bak.
 
-## Teknik tamamlamalar (20 Ekim 2026)
+## Yayın ve bakım
 
-- API çalışma hesabı `patikitap_runtime` oluşturuldu ve yerel DATABASE_URL bu hesaba geçirildi. Auth/Storage SQL tablolarına, tablo oluşturmaya/silmeye veya rol yönetimine erişemez. Denetim kayıtlarını değiştiremez; DELETE yalnızca kitaplar ve favoriler içindir. Kitap silme API'de sahiplik kontrolünden geçer ve talep, işlem veya şikâyet geçmişi olan kitapları reddeder. Yönetim bağlantısı sadece yerel yönetim araçları için `ADMIN_DATABASE_URL` içinde saklanır; bunu dağıtıma taşımayın.
-- 6 eksik foreign-key indeksi Supabase migration ile eklendi. Başlangıç şeması ve sonraki değişiklikler Supabase migration geçmişinde tutulur; `docs/business-schema.sql` yeniden çalıştırılmaz.
-- Tüm sınırlı listeler `offset`/`limit` kabul eder. Arayüz 200 satırlık sayfaları birleştirir (10.000 kayıt güvenli sınırı); katalog 24'er kitap gösterir. Bu sürüm küçük kampüs pilotu içindir; çok büyük katalogda sunucu tarafında arama/sayfalama arayüzü tercih edilmelidir.
-- API'de işlem başına istek kimliği, JSON erişim logları, güvenli hata yanıtı, CSP ve güvenlik başlıkları bulunur. Parola, token, istek gövdesi veya URL query'si loglanmaz. Sınırlar tek süreç ve IP başına dakikada 300 okuma / 60 yazmadır. Reverse proxy headers varsayılan kapalıdır. Birden fazla instance için ortak rate-limit deposu kullanılmalıdır.
-- Görseller thread pool'da işlenir, EXIF kaldırılır; referans yollarında başka kullanıcı klasörü veya path traversal kabul edilmez. İmzalı fotoğraf bağlantıları arayüzün 4 dakikalık yenilemesiyle güncellenir.
-- Bağış/takas talebindeki kitap düzenleme ve kapatılmış hesaplara işlem açma kontrolleri sıkılaştırıldı.
-- Tek origin production: `Dockerfile` React'i derler ve FastAPI üzerinden sunar. Container root kullanıcısıyla çalışmaz; `/api/ready` şema/veritabanı kontrolü yapar. Production ortamında PostgreSQL DATABASE_URL zorunludur.
-- `backend/requirements.lock` Python sürümlerini sabitler. Frontend lockfile mevcuttur; npm güvenlik taramasında açık bulunmadı. GitHub Actions SQLite ve PostgreSQL testlerini, frontend test/derlemesini ve production bağımlılık güvenlik taramasını çalıştıracak biçimde eklendi.
+<details>
+<summary><strong>Docker ve Render ile yayınlama</strong></summary>
 
-### Production paketi
+Proje kökünde, çalışma rolü bağlantısı ile Supabase ayarlarını içeren ve Git dışında tutulan bir `.env.production` dosyası hazırla.
 
-```powershell
+```bash
 docker build -t patikitap .
-docker run --rm -p 8000:8000 --env-file .env.production patikitap
+docker run --rm -p 127.0.0.1:8000:8000 --env-file .env.production patikitap
 ```
 
-`.env.production` dosyasında yalnızca runtime `DATABASE_URL`, `APP_ENV=production` ve gerekiyorsa Supabase URL/publishable key bulunmalıdır; ADMIN_DATABASE_URL dağıtılmaz. TLS/alan adı ve SMTP hizmeti hosting ortamında yapılandırılır. Docker bu bilgisayarda kurulu olmadığı için image build yerelde çalıştırılamadı.
+Tek servis hem uygulamayı hem API’yi [8000 portunda](http://127.0.0.1:8000) sunar. [Render yapılandırması](render.yaml) `main` dalını ve `/api/ready` kontrolünü kullanır. Otomatik yayın kapalıdır. Güncelleme sonrası [yayın rehberindeki](docs/render-yayin.md) adımları ve canlı Auth dönüş adreslerini kontrol et.
 
-### Uygulama yedeği
+</details>
 
-Backend Python ortamında:
+<details>
+<summary><strong>Yönetici atama ve yedek doğrulama</strong></summary>
 
-```powershell
-python backup.py export
-python backup.py verify --file ../.backups/patikitap-TARIH.json
+[Yetki yönetim aracı](backend/manage_admin.py) doğrulanmış bir kullanıcının UUID’si ile çalışır. Yetkili operatör `ADMIN_DATABASE_URL` değerini yalnızca yerel yönetim ortamında tanımlar. Sunucuya yönetim parolası verilmez. `backend` dizininde ihtiyaca göre yetki verme veya geri alma komutlarından birini çalıştır.
+
+```bash
+.venv/bin/python manage_admin.py KULLANICI_UUID --action grant
 ```
 
-Bu işlem uygulama tablolarını yedekler; Auth şifrelerini, kullanıcı oturumlarını veya Storage dosyalarını içermez. Supabase'in proje yedeğinin/PITR'ın yerine geçmez. `.backups` git ve Docker kapsamı dışındadır; içeriği kullanıcı verisi olarak korunmalıdır.
-
-Geri yükleme yalnızca **ayrı, boş ve şeması kurulmuş** hedefe mümkündür. `RESTORE_DATABASE_URL` açıkça belirtilmelidir. Auth kullanıcı UUID'leri hedefte ayrıca mevcut olmalıdır. Dolu hedef reddedilir ve hiçbir kayıt silinmez. Transaction içindeki hata tüm yazmayı geri alır:
-
-```powershell
-python backup.py restore --file ../.backups/patikitap-TARIH.json
+```bash
+.venv/bin/python manage_admin.py KULLANICI_UUID --action revoke
 ```
 
-### PostgreSQL testleri
+[Uygulama yedeğini](backend/backup.py) dışa aktar ve üretilen dosyanın gerçek adını kullanarak doğrula.
 
-`TEST_DATABASE_URL` verilirse API testleri her senaryoda rastgele `patikitap_test_...` şeması oluşturur ve sonunda yalnızca o test şemasını temizler. Normal `patikitap` verisine dokunmaz. CI bu testleri ayrı PostgreSQL 17 servisinde çalıştırır. Eşzamanlı iki kabulün aynı kitabı iki kez ayıramadığı burada test edilir; SQLite koşusunda bu tek test atlanır.
+```bash
+.venv/bin/python backup.py export
+.venv/bin/python backup.py verify --file ../.backups/patikitap-TARIH.json
+```
 
-### Harici doğrulama durumu
+Bu çıktı Auth hesaplarını ve Storage dosyalarını içermez. Geri yükleme için ayrı, boş, şeması hazırlanmış bir hedef ve eşleşen kullanıcı UUID’leri gerekir.
 
-20 Ekim kontrolünde Supabase yönetim bağlantısı çalışırken bu bilgisayardan pooler 5432 ve 6543 portlarına TCP bağlantısı reddedildi. Bu yüzden yeni runtime hesabının doğrudan oturum açması ve gerçek üyeli fotoğraf yükleme bu ağda doğrulanamadı; migration ve yetkiler yönetim bağlantısı üzerinden kontrol edildi. `/api/health` süreç kontrolüdür; `/api/ready` veritabanı erişimini de denetler. Canlı pilot öncesi readiness başarılı olmalıdır.
+</details>
 
-İlk yönetici için kullanıcı tarafından bir e-posta adresi seçildi; Supabase'de doğrulanmış üyelik kaydı oluşmadan yönetici yetkisi verilmez. Hesap doğrulandıktan sonra yerel yönetim aracıyla bu hesaba atanır.
+### Sorun giderme
 
-### Son doğrulama
+| Belirti | İlk kontrol |
+| --- | --- |
+| `uvicorn` bulunamıyor | `backend` dizininde sanal ortamı doğrula. Yukarıdaki komut gibi doğrudan `.venv/bin/python -m uvicorn` kullan. |
+| Katalog yüklenmiyor | Önce `/api/health` ve `/api/ready` yanıtlarını, ardından Vite yönlendirmesini kontrol et. Render uyku modundan çıkarken ilk açılış gecikebilir. |
+| E-posta bağlantısı yanlış adrese dönüyor | Supabase Site URL ve Redirect URLs ayarlarını doğrula. Aynı tarayıcı profilinden yeni bağlantı iste. |
+| Kitap fotoğrafı görünmüyor | Oturumu, özel depolama alanını ve imzalı bağlantı erişimini kontrol et. |
+| Öneri gönderilemiyor | `patikitap.feedback` tablosunu ve uygulama rolünün izinlerini kontrol et. |
 
-GitHub Actions çalışması `39432552431` başarılı tamamlandı: SQLite backend, PostgreSQL backend (eşzamanlı kabul testi dahil) ve frontend kontrolleri yeşil. Yerelde 25 backend testi ve 3 frontend testi geçti; yalnızca PostgreSQL'e özgü tek test SQLite koşusunda atlandı. Frontend üretim derlemesi başarılı. npm güvenlik taraması ve OSV üzerinden 33 sabit Python bağımlılığı kontrolünde bilinen açık bulunmadı.
+---
 
-Kullanıcının açık onayıyla Supabase yönetim bağlantısından tek sorguda uygulama verisi anlık görüntüsü alındı; `.backups/patikitap-20261020.json` dosyasına kaydedildi. 6 kayıtlı bu yedek doğrulandı ve izole, geçici SQLite hedefinde geri yükleme denenerek 6 kitabın korunduğu kontrol edildi. Yedek ve bütün `.env` dosyaları GitHub kapsamı dışındadır.
-
-### Bağlantı yeniden doğrulandı
-
-20 Ekim sonraki kontrolde doğrudan Supabase bağlantısı yeniden başarılı oldu. `patikitap_runtime` hesabıyla 6 kitap okundu; DATABASE_URL bu doğrulanmış sınırlı hesaba ayarlandı. Önceki ağ hatasının kesin kaynağı belirlenemedi. Uygulamanın otomatik SQLite geçişi tamamen kaldırıldı: DATABASE_URL eksik veya PostgreSQL dışında olduğunda uygulama hata verir. SQLite yalnızca açıkça kurulan izole otomatik testlerde kullanılır. Rolün parola ve izin yönetimi Supabase yönetim kanalıyla yapılır; uygulama hesabına rol yönetim yetkisi verilmez.
+**PatiKitap** · [Canlı uygulama](https://patikitap-qcnx.onrender.com/) · [Test senaryoları](docs/site-ici-test-akisi.md) · [Yayın rehberi](docs/render-yayin.md) · [GitHub Actions](https://github.com/AtaCode03/PatiKitap/actions)
